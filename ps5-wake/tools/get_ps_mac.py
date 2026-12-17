@@ -210,7 +210,7 @@ def extract_linux() -> list[dict]:
     import fcntl
     import glob
 
-    HIDIOCGFEAT = lambda length: 0x80004807 | ((length & 0x1FFF) << 16)
+    HIDIOCGFEAT = lambda length: 0xC0004807 | ((length & 0x1FFF) << 16)
 
     results = []
     for dev_path in sorted(glob.glob("/dev/hidraw*")):
@@ -242,7 +242,7 @@ def extract_linux() -> list[dict]:
                     rep_len = prof["report_len"]
                     buf = bytearray(rep_len)
                     buf[0] = prof["report_id"]
-                    res = fcntl.ioctl(fd, HIDIOCGFEAT(rep_len), buf, True)
+                    res = fcntl.ioctl(fd, (rep_len), buf, True)
                     if res >= 0:
                         data = bytes(buf)
                         ctrl_mac = format_mac(data[prof["ctrl_mac_slice"]], prof["reverse"])
